@@ -1,0 +1,20 @@
+name: build-dex
+on: [push, workflow_dispatch]
+jobs:
+  dex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Compile and dex with the official Android SDK
+        run: |
+          set -e
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          AJ=$ANDROID_HOME/platforms/android-34/android.jar
+          mkdir -p out dex
+          javac --release 8 -cp "$AJ" -d out $(find src -name '*.java')
+          $ANDROID_HOME/build-tools/34.0.0/d8 --release --min-api 24 --lib "$AJ" --output dex $(find out -name '*.class')
+          ls -l dex
+      - uses: actions/upload-artifact@v4
+        with: { name: classes-dex, path: dex/classes.dex }

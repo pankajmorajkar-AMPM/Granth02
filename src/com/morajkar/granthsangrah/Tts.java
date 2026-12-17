@@ -130,4 +130,5 @@ final class Tts extends android.speech.tts.UtteranceProgressListener implements 
     public void onDone(String id) { act.js("window.granthTts&&window.granthTts('done','" + id + "')"); }
     public void onError(String id) { act.js("window.granthTts&&window.granthTts('error','" + id + "')"); }
     public void onError(String id, int code) { onError(id); }
+    @Override public void onRangeStart(String id, int start, int end, int frame) { act.js("window.granthTts&&window.granthTts('range','" + id + "'," + start + ")"); }
 }

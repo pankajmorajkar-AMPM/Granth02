@@ -1,5 +1,7 @@
 name: build-dex
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   dex:
     runs-on: ubuntu-latest
@@ -16,5 +18,9 @@ jobs:
           javac --release 8 -cp "$AJ" -d out $(find src -name '*.java')
           $ANDROID_HOME/build-tools/34.0.0/d8 --release --min-api 24 --lib "$AJ" --output dex $(find out -name '*.class')
           ls -l dex
-      - uses: actions/upload-artifact@v4
-        with: { name: classes-dex, path: dex/classes.dex }
+      - name: Save classes.dex to the build-output branch
+        run: |
+          mkdir /tmp/o && cp dex/classes.dex /tmp/o/ && cd /tmp/o
+          git init -q -b build-output && git add classes.dex
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "classes.dex from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" build-output

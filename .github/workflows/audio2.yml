@@ -17,7 +17,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
           pip install -q torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q git+https://github.com/gokulkarthik/TTS.git
+          pip install -q "numpy==1.23.5" cython "setuptools<60" wheel
+          pip install -q --no-build-isolation git+https://github.com/gokulkarthik/TTS.git
           pip install -q --force-reinstall --no-deps torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
           pip install -q "numpy<1.24"
           wget -q https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/mr.zip && unzip -q mr.zip && ls mr mr/*

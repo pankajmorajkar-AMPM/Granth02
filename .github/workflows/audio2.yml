@@ -25,6 +25,15 @@ jobs:
           pip install -q --force-reinstall --no-deps torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
           pip install -q "numpy==1.21.6" "scipy==1.9.3" "soundfile==0.12.1"; python -c "import site;open(site.getsitepackages()[0]+'/pyworld.py','w').write('# unused at inference')"; pip list 2>/dev/null | grep -i -E "numpy|librosa|scipy|numba|torch"
           wget -q https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/mr.zip && unzip -q mr.zip && ls mr mr/*
+          python - <<'PY'
+import json
+c=json.load(open('mr/fastpitch/config.json'))
+for k,v in c.items():
+    if isinstance(v,str) and ('/' in v): print(k,v)
+ma=c.get('model_args',{})
+for k,v in ma.items():
+    if isinstance(v,str) and '/' in v: print('model_args',k,v)
+PY
       - name: Generate
         run: bash audio/gen_indictts.sh
       - name: Encode (slow, soft) and save to audio-indictts branch

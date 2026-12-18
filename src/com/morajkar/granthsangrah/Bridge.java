@@ -71,5 +71,11 @@ public final class Bridge {
     @JavascriptInterface public boolean ttsSpeak(String text, String id, boolean flush) { return act.tts != null && act.tts.speak(text, id, flush); }
     @JavascriptInterface public boolean ttsPause(int ms, String id) { return act.tts != null && act.tts.pause(ms, id); }
     @JavascriptInterface public void ttsStop() { if (act.tts != null) act.tts.stop(); }
+    @JavascriptInterface public void keepAwake(final boolean on) {
+        act.runOnUiThread(new Runnable() { public void run() {
+            if (on) act.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else act.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } });
+    }
     @JavascriptInterface public void ttsInstall() { if (act.tts != null) act.tts.openInstall(); }
 }

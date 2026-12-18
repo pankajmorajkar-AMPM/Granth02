@@ -1,8 +1,6 @@
 name: mantra-audio
 on:
   workflow_dispatch:
-  push:
-    paths: ['audio/**', '.github/workflows/audio.yml']
 permissions:
   contents: write
 jobs:
@@ -21,6 +19,7 @@ jobs:
           python -c "import torch, torchaudio; print(torch.__version__, torchaudio.__version__)"
           sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: Generate mantra audio
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: python audio/gen.py
       - name: Encode and save to audio-output branch
         run: |

@@ -1,0 +1,35 @@
+name: mantra-audio-indictts
+on:
+  workflow_dispatch:
+  push:
+    paths: ['audio/gen_indictts.sh', 'audio/mantras.txt', '.github/workflows/audio2.yml']
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - name: Install Indic-TTS
+        run: |
+          sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
+          pip install -q torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/gokulkarthik/TTS.git
+          pip install -q --force-reinstall --no-deps torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<1.24"
+          wget -q https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/mr.zip && unzip -q mr.zip && ls mr mr/*
+      - name: Generate
+        run: bash audio/gen_indictts.sh
+      - name: Encode (slow, soft) and save to audio-indictts branch
+        run: |
+          mkdir /tmp/o
+          for f in out/*.wav; do b=$(basename "$f" .wav)
+            ffmpeg -loglevel error -i "$f" -af "atempo=0.85,lowpass=f=7500,loudnorm=I=-18,afade=t=in:d=0.03" -c:a libopus -b:a 40k "/tmp/o/$b.ogg"
+            ffmpeg -loglevel error -i "$f" -af "loudnorm=I=-18" -c:a libopus -b:a 40k "/tmp/o/${b}_orig.ogg"
+          done
+          ls -l /tmp/o
+          cd /tmp/o && git init -q -b audio-indictts && git add . && git -c user.name=ci -c user.email=ci@example.com commit -qm "indic-tts audio ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" audio-indictts

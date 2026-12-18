@@ -17,13 +17,13 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
           pip install -q torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy==1.23.5" cython wheel
+          pip install -q "numpy==1.21.6" cython wheel
           git clone -q --depth 1 https://github.com/gokulkarthik/TTS.git /tmp/TTS
           grep -v -i -E "pyworld|^numpy" /tmp/TTS/requirements.txt > /tmp/req.txt; cat /tmp/req.txt
           pip install -q -r /tmp/req.txt
           pip install -q --no-deps --no-build-isolation -e /tmp/TTS
           pip install -q --force-reinstall --no-deps torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy==1.23.5"; pip list 2>/dev/null | grep -i -E "numpy|librosa|scipy|numba|torch"
+          pip install -q "numpy==1.21.6" "scipy==1.9.3"; pip list 2>/dev/null | grep -i -E "numpy|librosa|scipy|numba|torch"
           wget -q https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/mr.zip && unzip -q mr.zip && ls mr mr/*
       - name: Generate
         run: bash audio/gen_indictts.sh

@@ -15,8 +15,10 @@ jobs:
         with: { python-version: '3.11' }
       - name: Install Indic Parler-TTS (open source, Apache-2.0)
         run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -q git+https://github.com/huggingface/parler-tts.git soundfile
+          pip install -q --force-reinstall --no-deps torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch, torchaudio; print(torch.__version__, torchaudio.__version__)"
           sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: Generate mantra audio
         run: python audio/gen.py

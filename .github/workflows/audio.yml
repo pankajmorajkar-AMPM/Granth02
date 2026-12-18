@@ -1,0 +1,29 @@
+name: mantra-audio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['audio/**', '.github/workflows/audio.yml']
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Indic Parler-TTS (open source, Apache-2.0)
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/huggingface/parler-tts.git soundfile
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Generate mantra audio
+        run: python audio/gen.py
+      - name: Encode and save to audio-output branch
+        run: |
+          mkdir /tmp/o
+          for f in out/*.wav; do b=$(basename "$f" .wav); ffmpeg -loglevel error -i "$f" -af "loudnorm=I=-18,afade=t=in:d=0.03" -c:a libopus -b:a 40k "/tmp/o/$b.ogg"; done
+          ls -l /tmp/o
+          cd /tmp/o && git init -q -b audio-output && git add . && git -c user.name=ci -c user.email=ci@example.com commit -qm "mantra audio from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" audio-output

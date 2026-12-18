@@ -1,5 +1,8 @@
 name: build-dex
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths: ['src/**', '.github/workflows/dex.yml']
 permissions:
   contents: write
 jobs:
